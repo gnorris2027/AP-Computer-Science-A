@@ -1,0 +1,105 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ */
+
+package com.mycompany.classrelationshipsandinterfacesassignment;
+
+import java.util.ArrayList;
+import java.util.Collections;
+
+/**
+ * Project: Ranked To-Do List (Classes & Interfaces)
+ * Design: Task implements Priority, Complexity, and Comparable<Task> (dependent on all three)
+ * The driver creates tasks, sorts them by priority first and complexity second, and prints the list
+ * 
+ * @author gnorris2027
+ */
+public class ClassRelationshipsAndInterfacesAssignment {
+
+    public static void main(String[] args) {
+        ArrayList<Task> todoList = new ArrayList<>();
+
+        // Add sample tasks (#1 = highest priority/complexity, #10 = lowest)
+        todoList.add(new Task("Complete Capstone final project", Priority.MAX_PRIORITY, 9));
+        todoList.add(new Task("Study for AP Calculus AB Exam", Priority.MAX_PRIORITY, 7));
+        todoList.add(new Task("Fold laundry", Priority.MIN_PRIORITY, 2));
+        todoList.add(new Task("Read Hamlet 4.6-4.7", Priority.MED_PRIORITY, 4));
+        todoList.add(new Task("Shower", Priority.MED_PRIORITY, 1));
+
+        // Sort by priority, then complexity using Task.compareTo()
+        Collections.sort(todoList);
+
+        // Print ranked tasks
+        System.out.println("Ranked To-Do List:");
+        for (int i = 0; i < todoList.size(); i++) {
+            System.out.println((i + 1) + ". " + todoList.get(i));
+        }
+    }
+}
+
+// Defines priority constants and methods (#1 = highest, #10 = lowest)
+interface Priority {
+    public static final int MAX_PRIORITY = 1;
+    public static final int MED_PRIORITY = 5;
+    public static final int MIN_PRIORITY = 10;
+
+    void setPriority(int priority);
+    int getPriority();
+}
+
+// Defines complexity getter and setter
+interface Complexity {
+    void setComplexity(int complexity);
+    int getComplexity();
+}
+
+// Represents a to-do task; depends on Priority, Complexity, and Comparable
+class Task implements Priority, Complexity, Comparable<Task> {
+    private String name;
+    private int priority;
+    private int complexity;
+
+    public Task(String name, int priority, int complexity) {
+        this.name = name;
+        this.priority = priority;
+        this.complexity = complexity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }
+
+    @Override
+    public int getPriority() {
+        return priority;
+    }
+
+    @Override
+    public void setComplexity(int complexity) {
+        this.complexity = complexity;
+    }
+
+    @Override
+    public int getComplexity() {
+        return complexity;
+    }
+
+    // Ranks by priority first (ascending), then complexity as tie-breaker
+    @Override
+    public int compareTo(Task otherTask) {
+        if (this.priority != otherTask.getPriority()) {
+            return Integer.compare(this.priority, otherTask.getPriority());
+        }
+        return Integer.compare(this.complexity, otherTask.getComplexity());
+    }
+
+    @Override
+    public String toString() {
+        return name + " | Priority: " + priority + " | Complexity: " + complexity;
+    }
+}
