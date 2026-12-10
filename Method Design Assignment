@@ -1,288 +1,184 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
  */
-package method.design.assignment;
+
+package com.mycompany.methoddesign;
 
 import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- *
  * @author gnorris2027
  */
-public class MethodDesignAssignment {
+public class MethodDesign {
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         ArrayList<Student> students = new ArrayList<>();
+        students.add(new Student("Bob", "Smith")); // Pre-loaded starter student
 
-        // Pre-load Bob Smith from starter code (all test scores start at 0)
-        Student st1 = new Student("Bob", "Smith");
-        students.add(st1);
+        System.out.println("Student & Course Score Manager");
 
-        boolean running = true;
-        System.out.println("=== Student & Course Score Manager ===");
+// Main menu loop
+        while (true) {
+            System.out.println("\n1. Add Student  2. Set Score  3. Get Score  4. Display All  5. Exit");
+            int choice = readInt(scanner, "Choose an option: ");
 
-        while (running) {
-            System.out.println("\n1. Add a new Student");
-            System.out.println("2. Set a Student's Test Score");
-            System.out.println("3. Get a Student's Test Score");
-            System.out.println("4. Display All Students & Averages");
-            System.out.println("5. Exit");
-            System.out.print("Choose an option: ");
-
-            if (!scanner.hasNextInt()) {
-                System.out.println("Please enter a valid number (1-5).");
-                scanner.nextLine();
-                continue;
+// Exits program
+            if (choice == 5) {
+                System.out.println("Goodbye!");
+                break;
             }
 
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // clear newline
-
             switch (choice) {
-                case 1:
-                    System.out.print("First name: ");
-                    String first = scanner.nextLine().trim();
-                    System.out.print("Last name: ");
-                    String last = scanner.nextLine().trim();
-
-                    System.out.print("Enter custom course names? (y/n): ");
-                    String custom = scanner.nextLine().trim();
-
-                    if (custom.equalsIgnoreCase("y")) {
-                        System.out.print("Course 1 name: ");
-                        Course c1 = new Course(scanner.nextLine().trim());
-                        System.out.print("Course 2 name: ");
-                        Course c2 = new Course(scanner.nextLine().trim());
-                        System.out.print("Course 3 name: ");
-                        Course c3 = new Course(scanner.nextLine().trim());
-                        students.add(new Student(first, last, c1, c2, c3));
+// Adds a new student
+                case 1 -> {
+                    String first = readText(scanner, "First name: ");
+                    String last = readText(scanner, "Last name: ");
+                    if (findStudent(students, first, last) != null) {
+                        System.out.println("Student already exists.");
+                        break;
+                    }
+// Add with custom course names or default names
+                    if (readText(scanner, "Custom course names? (y/n): ").equalsIgnoreCase("y")) {
+                        students.add(new Student(first, last,
+                                new Course(readText(scanner, "Course 1: ")),
+                                new Course(readText(scanner, "Course 2: ")),
+                                new Course(readText(scanner, "Course 3: "))));
                     } else {
                         students.add(new Student(first, last));
                     }
-                    System.out.println("Added " + first + " " + last + " (all test scores initialized to 0).");
-                    break;
-
-                case 2:
-                    System.out.print("Enter student first name: ");
-                    String setFirst = scanner.nextLine().trim();
-                    System.out.print("Enter student last name: ");
-                    String setLast = scanner.nextLine().trim();
-
-                    Student sToUpdate = findStudent(students, setFirst, setLast);
-                    if (sToUpdate == null) {
+                    System.out.println("Added " + first + " " + last + ".");
+                }
+// Set or get a student's course score
+                case 2, 3 -> {
+                    Student s = findStudent(students,
+                            readText(scanner, "First name: "),
+                            readText(scanner, "Last name: "));
+                    if (s == null) {
                         System.out.println("Student not found.");
                         break;
                     }
-
-                    System.out.print("Which course (1, 2, or 3)? ");
-                    int courseToSet = scanner.nextInt();
-                    System.out.print("Enter test score (0-100): ");
-                    int newScore = scanner.nextInt();
-                    scanner.nextLine();
-
                     try {
-                        sToUpdate.setTestScore(courseToSet, newScore);
-                        System.out.println("Score updated successfully.");
+                        int courseNum = readInt(scanner, "Which course (1-3)? ");
+                        if (choice == 2) {
+                            s.setTestScore(courseNum, readInt(scanner, "Enter score (0-100): "));
+                            System.out.println("Score updated.");
+                        } else {
+                            System.out.println(s.getFirstName() + "'s " + s.getCourseName(courseNum) + " score: " + s.getTestScore(courseNum));
+                        }
                     } catch (IllegalArgumentException e) {
                         System.out.println("Error: " + e.getMessage());
                     }
-                    break;
-
-                case 3:
-                    System.out.print("Enter student first name: ");
-                    String getFirst = scanner.nextLine().trim();
-                    System.out.print("Enter student last name: ");
-                    String getLast = scanner.nextLine().trim();
-
-                    Student sToRead = findStudent(students, getFirst, getLast);
-                    if (sToRead == null) {
-                        System.out.println("Student not found.");
-                        break;
-                    }
-
-                    System.out.print("Which course (1, 2, or 3)? ");
-                    int courseToGet = scanner.nextInt();
-                    scanner.nextLine();
-
-                    try {
-                        int retrievedScore = sToRead.getTestScore(courseToGet);
-                        System.out.println(sToRead.getFirstName() + "'s Course " + courseToGet + " score: " + retrievedScore);
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
-                    }
-                    break;
-
-                case 4:
-                    System.out.println("\n--- Enrolled Students ---");
-                    for (Student s : students) {
-                        System.out.println(s);
-                        System.out.println("-------------------------");
-                    }
-                    break;
-
-                case 5:
-                    running = false;
-                    System.out.println("Goodbye!");
-                    break;
-
-                default:
-                    System.out.println("Invalid option. Choose 1-5.");
+                }
+// Displays all students
+                case 4 -> students.forEach(s -> System.out.println("\n" + s));
+                default -> System.out.println("Invalid option (1-5).");
             }
         }
-
         scanner.close();
     }
 
-    private static Student findStudent(ArrayList<Student> students, String first, String last) {
-        for (Student s : students) {
-            if (s.getFirstName().equalsIgnoreCase(first) && s.getLastName().equalsIgnoreCase(last)) {
-                return s;
+// Reads and validates an integer from the user
+    private static int readInt(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (sc.hasNextInt()) {
+                int val = sc.nextInt();
+                sc.nextLine();
+                return val;
             }
+            System.out.println("Enter a valid integer.");
+            sc.nextLine();
+        }
+    }
+
+// Reads and validates non-blank text from the user
+    private static String readText(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String s = sc.nextLine().trim();
+            if (!s.isEmpty()) return s;
+            System.out.println("Input cannot be blank.");
+        }
+    }
+
+// Finds a student by first and last name
+    private static Student findStudent(ArrayList<Student> list, String first, String last) {
+        for (Student s : list) {
+            if (s.getFirstName().equalsIgnoreCase(first) && s.getLastName().equalsIgnoreCase(last)) return s;
         }
         return null;
     }
-
 }
 
-// basic class Student - has 3 courses
+// Represents a student with three courses
 class Student {
-
     private String firstName, lastName;
-    private Course c1;
-    private Course c2;
-    private Course c3;
+    private Course[] courses;
 
-    // empty constructor to create empty Student object
-    public Student() {
-        firstName = "";
-        lastName = "";
-        c1 = new Course("Course 1");
-        c2 = new Course("Course 2");
-        c3 = new Course("Course 3");
-    }
-
-    // basic constructor to create Student object with name only
-    public Student(String first, String last) {
+// Constructors
+    public Student() { this("", ""); }
+    public Student(String first, String last) { this(first, last, null, null, null); }
+    public Student(String first, String last, Course c1, Course c2, Course c3) {
         firstName = first;
         lastName = last;
-        c1 = new Course("Course 1");
-        c2 = new Course("Course 2");
-        c3 = new Course("Course 3");
+        courses = new Course[]{
+            c1 != null ? c1 : new Course("Course 1"),
+            c2 != null ? c2 : new Course("Course 2"),
+            c3 != null ? c3 : new Course("Course 3")
+        };
     }
 
-    // overloaded constructor to include 3 course objects
-    public Student(String first, String last, Course course1, Course course2, Course course3) {
-        firstName = first;
-        lastName = last;
-        c1 = (course1 != null) ? course1 : new Course("Course 1");
-        c2 = (course2 != null) ? course2 : new Course("Course 2");
-        c3 = (course3 != null) ? course3 : new Course("Course 3");
+// Name getters
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
+
+// Gets course by number (1-3)
+    private Course getCourse(int num) {
+        if (num < 1 || num > 3) throw new IllegalArgumentException("Course must be 1, 2, or 3.");
+        return courses[num - 1];
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
+// Course name, score getters/setters, and average
+    public String getCourseName(int num) { return getCourse(num).getCourseName(); }
+    public void setTestScore(int num, int score) { getCourse(num).setScore(score); }
+    public int getTestScore(int num) { return getCourse(num).getScore(); }
+    public double getAverage() { return (courses[0].getScore() + courses[1].getScore() + courses[2].getScore()) / 3.0; }
 
-    public String getLastName() {
-        return lastName;
-    }
-
-    // helper method to select course 1, 2, or 3
-    private Course getCourse(int courseNum) {
-        switch (courseNum) {
-            case 1:
-                return c1;
-            case 2:
-                return c2;
-            case 3:
-                return c3;
-            default:
-                throw new IllegalArgumentException("Course number must be 1, 2, or 3.");
-        }
-    }
-
-    // set test score for a specific course
-    public void setTestScore(int courseNum, int score) {
-        getCourse(courseNum).setScore(score);
-    }
-
-    // get test score for a specific course
-    public int getTestScore(int courseNum) {
-        return getCourse(courseNum).getScore();
-    }
-
-    // compute average of the 3 course test scores
-    public double getAverage() {
-        return (c1.getScore() + c2.getScore() + c3.getScore()) / 3.0;
-    }
-
-    // toString providing student details, course scores, and average
+// Formats student info for printing
     @Override
     public String toString() {
-        String result;
-        result = "Student: " + firstName + " " + lastName + "\n"
-                + "  1. " + c1.toString() + "\n"
-                + "  2. " + c2.toString() + "\n"
-                + "  3. " + c3.toString() + "\n"
-                + String.format("  Average: %.2f", getAverage());
-        return result;
+        return String.format("Student: %s %s\n  1. %s\n  2. %s\n  3. %s\n  Average: %.2f",
+                firstName, lastName, courses[0], courses[1], courses[2], getAverage());
     }
-
 }
 
-// basic class Course
+// Represents a single course and its test score
 class Course {
-
     private String courseName;
-    private int score = 0;
+    private int score;
 
-    // empty constructor - initializes test score to 0
-    public Course() {
-        this.courseName = "Unnamed Course";
-        this.score = 0;
+// Constructors
+    public Course() { this("Unnamed Course", 0); }
+    public Course(String name) { this(name, 0); }
+    public Course(String name, int score) {
+        setCourseName(name);
+        setScore(score);
     }
 
-    // overloaded constructor with course name - initializes test score to 0
-    public Course(String courseName) {
-        this.courseName = courseName;
-        this.score = 0;
+// Name getter and setter
+    public String getCourseName() { return courseName; }
+    public void setCourseName(String name) { courseName = (name == null || name.isBlank()) ? "Unnamed Course" : name.trim(); }
+
+// Score getter and validated setter (0-100)
+    public int getScore() { return score; }
+    public void setScore(int score) {
+        if (score < 0 || score > 100) throw new IllegalArgumentException("Score must be 0-100.");
+        this.score = score;
     }
 
-    // overloaded constructor with course name and score
-    public Course(String courseName, int inScore) {
-        this.courseName = courseName;
-        setScore(inScore);
-    }
-
-    public String getCourseName() {
-        return courseName;
-    }
-
-    public void setCourseName(String courseName) {
-        this.courseName = courseName;
-    }
-
-    public int setScore(int inScore) {
-        if (inScore < 0 || inScore > 100) {
-            throw new IllegalArgumentException("Test score must be between 0 and 100.");
-        }
-        score = inScore;
-        return score;
-    }
-
-    public int getScore() {
-        return score;
-    }
-
+// Formats course info for printing
     @Override
-    public String toString() {
-        return courseName + " - Score: " + score;
-    }
-
+    public String toString() { return courseName + " - Score: " + score; }
 }
